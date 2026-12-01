@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator QR Link Soal</title>
+    <!-- Memanggil file lokal agar 100% jalan tanpa internet -->
+    <script src="qrcode.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #e9ecef; margin: 0; }
+        .card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 100%; max-width: 420px; text-align: center; }
+        input { width: 92%; padding: 10px; margin: 8px 0; border: 1px solid #ced4da; border-radius: 5px; font-size: 15px; }
+        .btn-group { margin-top: 10px; }
+        button { padding: 10px 18px; border: none; border-radius: 5px; cursor: pointer; font-size: 15px; font-weight: bold; margin: 4px; }
+        .btn-buat { background: #0d6efd; color: white; }
+        .btn-dl { background: #198754; color: white; display: none; }
+        #previewArea { margin-top: 20px; display: none; border: 1px dashed #ccc; padding: 15px; background: #fff; }
+        #qrcode { display: flex; justify-content: center; }
+        #labelSoal { font-weight: bold; font-size: 18px; margin-top: 12px; color: #000; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2 style="margin-top:0;">QR Generator Link Soal</h2>
+    <input type="text" id="judulInput" placeholder="Judul / Mapel (Contoh: TJKT - XI)" >
+    <input type="text" id="urlInput" placeholder="Tempel link soal (http://...)" autofocus>
+    
+    <div class="btn-group">
+        <button class="btn-buat" onclick="buatQR()">Buat QR Code</button>
+        <button id="btnDownload" class="btn-dl" onclick="downloadPNG()">Download PNG</button>
+    </div>
+
+    <div id="previewArea">
+        <div id="qrcode"></div>
+        <div id="labelSoal"></div>
+    </div>
+</div>
+
+<script>
+    function buatQR() {
+        const url = document.getElementById("urlInput").value.trim();
+        const judul = document.getElementById("judulInput").value.trim();
+        const qrContainer = document.getElementById("qrcode");
+
+        if (!url) {
+            alert("Link soal wajib diisi!");
+            return;
+        }
+
+        qrContainer.innerHTML = "";
+        new QRCode(qrContainer, {
+            text: url,
+            width: 300,
+            height: 300,
+            colorDark: "#000000",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+        });
+
+        document.getElementById("labelSoal").innerText = judul;
+        document.getElementById("previewArea").style.display = "block";
+        document.getElementById("btnDownload").style.display = "inline-block";
+    }
+
+    function downloadPNG() {
+        const sourceCanvas = document.querySelector("#qrcode canvas");
+        const judul = document.getElementById("judulInput").value.trim();
+        
+        if (!sourceCanvas) return;
+
+        const padding = 30;
+        const textHeight = judul ? 40 : 0;
+        const finalCanvas = document.createElement("canvas");
+        finalCanvas.width = sourceCanvas.width + (padding * 2);
+        finalCanvas.height = sourceCanvas.height + (padding * 2) + textHeight;
+
+        const ctx = finalCanvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
+        ctx.drawImage(sourceCanvas, padding, padding);
+
+        if (judul) {
+            ctx.fillStyle = "#000000";
+            ctx.font = "bold 20px Arial";
+            ctx.textAlign = "center";
+            ctx.fillText(judul, finalCanvas.width / 2, sourceCanvas.height + padding + 28);
+        }
+
+        const namaFile = (judul ? judul.replace(/[^a-z0-9]/gi, '_') : "QR_Soal") + ".png";
+        const link = document.createElement("a");
+        link.download = namaFile;
+        link.href = finalCanvas.toDataURL("image/png");
+        link.click();
+    }
+
+    document.getElementById("urlInput").addEventListener("keypress", function(e) {
+        if (e.key === "Enter") buatQR();
+    });
+</script>
+
+</body>
+</html>
